@@ -76,6 +76,8 @@ export async function readFeedBody(response) {
       // Report people who arrive from an AI answer (capture mode only).
       citationTrackingEnabled: data.citation_tracking_enabled === true,
       contentVersion: data.content_version || "",
+      // Only an explicit false turns agent search off; a missing key is on.
+      agentSearchEnabled: data.agent_search?.enabled !== false,
       responseCache: {
         enabled: rc.enabled === true,
         // Nullish (not falsy) fallback: an operator-set ttl of 0 is a valid

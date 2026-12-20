@@ -29,14 +29,17 @@ export const ORIGIN_READ_TIMEOUT_MS = 3000;
  *
  * @param {Request} request Incoming request.
  * @param {number} [timeoutMs] Abort budget in milliseconds.
+ * @param {{method?: string, body?: ArrayBuffer}} [replay] Method and body to
+ *   replay (agent search's QUERY); a plain GET otherwise.
  * @returns {Promise<?Response>} Origin response, or null.
  */
-export async function fetchOrigin(request, timeoutMs = ORIGIN_READ_TIMEOUT_MS) {
+export async function fetchOrigin(request, timeoutMs = ORIGIN_READ_TIMEOUT_MS, replay = {}) {
   try {
     const headers = new Headers(request.headers);
     headers.set(LOOP_GUARD_HEADER, "1");
     return await fetch(request.url, {
-      method: "GET",
+      method: replay.method || "GET",
+      body: replay.body,
       headers,
       redirect: "manual",
       signal: AbortSignal.timeout(timeoutMs),

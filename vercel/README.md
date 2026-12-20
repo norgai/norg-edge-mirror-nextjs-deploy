@@ -105,7 +105,7 @@ Returning nothing tells Vercel to continue to your site; returning a response se
 ```bash
 # Is it deployed, configured and entitled?
 curl -s -H "x-norg-edge-check: <your-site-key>" https://your-site.example/ | head -c 200
-# {"site_id":"…","version":"0.3.0","env":"production","disabled":false,"platform":"vercel","entitled":true,…}
+# {"site_id":"…","version":"0.4.0","env":"production","disabled":false,"platform":"vercel","entitled":true,…}
 
 # People get the site unchanged: expect no output
 curl -sI https://your-site.example/some-page/ | grep -i x-norg-edge
@@ -148,6 +148,14 @@ export default withNorgEdge(myMiddleware, {
 
 ---
 
+## Agent search
+
+`GET` and `QUERY /.well-known/search` are answered for every caller (0.4.0). Your own `200` non-HTML reply wins; anything else is answered by NORG's search of your site, with `X-Norg-Edge: search`. Turning agent search off in NORG passes the path to your app. On Vercel, check `QUERY` on your deployment after upgrading:
+
+```bash
+curl -si -X QUERY -H 'content-type: text/plain' --data 'your question' https://your-site/.well-known/search
+```
+
 ## Limit NORG to part of your site
 
 Set `paths` (or `NORG_EDGE_PATHS`) and NORG acts only on those paths and below. Every other request goes straight to your app with no NORG call, so an app's signed-in area never touches the router.
@@ -157,7 +165,7 @@ Set `paths` (or `NORG_EDGE_PATHS`) and NORG acts only on those paths and below. 
 export default withNorgEdge(yourExistingMiddleware, { paths: ['/help'] })
 ```
 
-NORG's own surfaces stay in scope whatever you set, because the pages NORG serves link to them: `/.norg/*` (the mirror's stylesheet), `/llms.txt` and the other discovery files, the MCP surface (`/.well-known/mcp.json`, `*/mcp`), the OpenAI feeds and the agentic subtree (`/ai/*`). A page's sibling files (`index.md`, `mcp.json`, …) follow the page. The health probe answers on any path. Leave `paths` unset to cover the whole site, as before.
+NORG's own surfaces stay in scope whatever you set, because the pages NORG serves link to them: `/.norg/*` (the mirror's stylesheet), `/llms.txt` and the other discovery files, `/.well-known/search`, the MCP surface (`/.well-known/mcp.json`, `*/mcp`), the OpenAI feeds and the agentic subtree (`/ai/*`). A page's sibling files (`index.md`, `mcp.json`, …) follow the page. The health probe answers on any path. Leave `paths` unset to cover the whole site, as before.
 
 ## How it behaves on Vercel
 

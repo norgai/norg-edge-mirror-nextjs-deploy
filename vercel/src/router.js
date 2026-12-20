@@ -87,6 +87,7 @@ import { captureActive, handleCapture } from "./capture.js";
 import { inScope, parseScope } from "./scope.js";
 import { maybeHeartbeat } from "./lib/heartbeat.js";
 import { fetchOrigin } from "./lib/origin.js";
+import { isSearchRequest, serveAgentSearch } from "./lib/search.js";
 import { clientIp, edgeRegion, visitView } from "./lib/request.js";
 
 // Paths whose answer is never an HTML page, so never a strip candidate.
@@ -143,8 +144,10 @@ function isPassthrough(request, env) {
   if (request.headers.get("upgrade")) return true;
   const method = request.method;
   if (method === "GET") return false;
-  // HEAD must answer as GET does, and these paths exist only in NORG's bucket.
   const pathname = new URL(request.url).pathname;
+  // QUERY is let through on the agent search path only.
+  if (isSearchRequest(method, pathname)) return false;
+  // HEAD must answer as GET does, and these paths exist only in NORG's bucket.
   if (method === "HEAD" && isNorgOwnedArtifactPath(pathname)) return false;
   // MCP is the one surface that accepts POST (JSON-RPC transport).
   if (method === "POST" && isMcpPath(pathname)) return false;
@@ -416,7 +419,9 @@ export async function handleRequest(request, env, options = {}) {
   if (captureActive(env)) return handleCapture(request, env, options);
 
   const url = new URL(request.url);
-  const exit = fastPathExit(request, url, request.headers.get("user-agent") || "");
+  // Agent search answers every caller alike: no fast path, no classification.
+  const search = isSearchRequest(request.method, url.pathname);
+  const exit = search ? null : fastPathExit(request, url, request.headers.get("user-agent") || "");
   if (exit) {
     if (exit === "human") reportPassthrough(env, request, anonymousClassification());
     return null;
@@ -428,6 +433,7 @@ export async function handleRequest(request, env, options = {}) {
   if (!feed.entitled) return null;
   // NORG switched this site to record-only after this container started.
   if (feed.captureOnly) return handleCapture(request, env, options);
+  if (search) return serveAgentSearch(request, env, url, feed, options);
 
   const owned = await serveNorgOwnedSurface(request, env, url);
   if (owned !== undefined) return owned;

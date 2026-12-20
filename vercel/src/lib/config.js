@@ -27,7 +27,7 @@ import { BINDING_DEFAULTS } from "../../../core/constants.mjs";
  * deployable; content-craft compares it against EDGE_WORKER_VERSION_VERCEL.
  * tests/package.test.mjs fails if this disagrees with package.json.
  */
-export const EDGE_SCRIPT_VERSION = "0.3.0";
+export const EDGE_SCRIPT_VERSION = "0.4.0";
 
 export const EDGE_PLATFORM = "vercel";
 

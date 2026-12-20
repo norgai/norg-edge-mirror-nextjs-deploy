@@ -14,12 +14,15 @@
 import { isConfigured } from "../../core/config.js";
 
 import { EDGE_SCRIPT_VERSION, readConfig } from "./lib/config.js";
+import { SEARCH_PATH, SEARCH_UPSTREAM_TIMEOUT_MS } from "./lib/search.js";
 import { handleRequest } from "./router.js";
 
 // Each NORG call already carries its own timeout; reaching this means
 // something they do not cover has hung. Well inside Vercel's limit for a
 // middleware to begin its response.
 const WATCHDOG_MS = 10_000;
+// Agent search waits on the origin probe and then on the search itself.
+const SEARCH_WATCHDOG_MS = SEARCH_UPSTREAM_TIMEOUT_MS + 5_000;
 
 /**
  * The platform's keep-alive, when the caller passed a context that has one.
@@ -88,7 +91,9 @@ export function createNorgEdge(options = {}) {
       if (!isConfigured(env)) return undefined;
       const keepAlive = keepAliveFrom(context);
       if (keepAlive) env.EDGE_KEEPALIVE = keepAlive;
-      const response = await raceWatchdog(handleRequest(request, env, options), WATCHDOG_MS);
+      const isSearch = new URL(request.url).pathname === SEARCH_PATH;
+      const budget = isSearch ? SEARCH_WATCHDOG_MS : WATCHDOG_MS;
+      const response = await raceWatchdog(handleRequest(request, env, options), budget);
       return response || undefined;
     } catch (e) {
       console.error("norg edge router error", e);
