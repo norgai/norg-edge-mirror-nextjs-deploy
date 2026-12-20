@@ -76,7 +76,7 @@ function firstField(raw) {
  * @param {Object} document Plain JSON-serialisable object.
  * @returns {string} Header value.
  */
-function encode(document) {
+export function encodeDocument(document) {
   const bytes = new TextEncoder().encode(JSON.stringify(document));
   let binary = "";
   for (let i = 0; i < bytes.length; i += 1) binary += String.fromCharCode(bytes[i]);
@@ -110,9 +110,9 @@ export function visitHeader(request, classification, served, servedOnMiss) {
   for (const [key, value] of Object.entries(viewerAttributes(request.headers))) {
     if (value !== null) document[key] = String(value).slice(0, MAX_FIELD_CHARS);
   }
-  let encoded = encode(document);
+  let encoded = encodeDocument(document);
   if (encoded.length > MAX_HEADER_BYTES) {
-    encoded = encode({ ...document, user_agent: userAgent.slice(0, 128) });
+    encoded = encodeDocument({ ...document, user_agent: userAgent.slice(0, 128) });
   }
   return encoded;
 }

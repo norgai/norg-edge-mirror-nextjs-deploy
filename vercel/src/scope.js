@@ -6,13 +6,14 @@
  * paths and below; every other request goes straight to the site with no NORG
  * call. NORG's own surfaces stay in scope whatever is set, because the pages
  * NORG serves link to them: the reserved assets (/.norg/*, the mirror's
- * theme), the discovery files, the MCP surface, the OpenAI feeds and the
+ * theme), the discovery files, agent search, the MCP surface, the OpenAI feeds and the
  * agentic subtree. A per-page sibling (index.md, mcp.json, ...) follows its
  * page.
  */
 import { isAgenticPath } from "../../workers/lib/r2-content.mjs";
 import { knownAgenticPathPrefix } from "../../core/feed.js";
 import { isNorgOwnedArtifactPath, isSiblingArtifactPath, siblingPageOf } from "../../core/paths.js";
+import { SEARCH_PATH } from "./lib/search.js";
 
 /**
  * Parse the configured scope into normalised path prefixes.
@@ -50,7 +51,7 @@ function underAny(pathname, prefixes) {
  * @returns {boolean} True when in scope.
  */
 export function inScope(pathname, prefixes) {
-  if (!prefixes) return true;
+  if (!prefixes || pathname === SEARCH_PATH) return true;
   if (isSiblingArtifactPath(pathname) && !isNorgOwnedArtifactPath(pathname)) {
     return underAny(siblingPageOf(pathname), prefixes);
   }

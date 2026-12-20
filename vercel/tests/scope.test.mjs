@@ -108,5 +108,5 @@ test("NORG_EDGE_PATHS works as a comma-separated string", async () => {
 test("the health probe answers on any path, in scope or not", async () => {
   const { result } = await run({ path: "/", userAgent: CHROME_UA, headers: { "x-norg-edge-check": SITE_KEY } });
   const body = await result.json();
-  assert.equal(body.version, "0.3.0");
+  assert.equal(body.version, "0.4.0");
 });

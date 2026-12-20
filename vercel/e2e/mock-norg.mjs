@@ -44,6 +44,7 @@ function answer(req, res, body) {
   if (req.headers["x-norg-site-key"] !== SITE_KEY) return send(res, 401, "");
   if (req.url === "/api/v1/edge/bot-patterns") return send(res, 200, JSON.stringify(FEED), "application/json");
   if (req.url === "/api/v1/edge/heartbeat") return send(res, 200, '{"status":"ok"}', "application/json");
+  if (req.url.startsWith("/api/v1/public/agent-search")) return send(res, 200, "# hits", "text/markdown");
   const render = RENDERS[req.url];
   if (render) return send(res, 200, render, req.url.endsWith(".txt") ? "text/plain" : "text/html");
   return send(res, 404, "");
